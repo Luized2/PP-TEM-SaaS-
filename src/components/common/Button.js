@@ -30,10 +30,18 @@ function Button({
       className={buttonClasses}
       onClick={onClick}
       disabled={isDisabled}
+      aria-busy={loading}
       {...props}
     >
-      {/* Se estiver a carregar, mostra o Spinner. Senão, mostra o texto (children). */}
-      {loading ? <Spinner size="small" /> : children}
+      {/* Se estiver a carregar, mostra o Spinner e texto oculto. Senão, mostra o texto (children). */}
+      {loading ? (
+        <>
+          <Spinner size="small" aria-hidden="true" />
+          <span className="visually-hidden">Carregando...</span>
+        </>
+      ) : (
+        children
+      )}
     </button>
   );
 }
