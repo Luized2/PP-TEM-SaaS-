@@ -5,12 +5,12 @@ import "./Spinner.css";
 /**
  * Um componente de spinner reutilizável para indicar estados de carregamento.
  */
-function Spinner({ size = "medium", className = "" }) {
+function Spinner({ size = "medium", className = "", ...props }) {
   const spinnerClasses = ["spinner", `spinner-${size}`, className]
     .filter(Boolean)
     .join(" ");
 
-  return <div className={spinnerClasses}></div>;
+  return <div className={spinnerClasses} {...props}></div>;
 }
 
 Spinner.propTypes = {
