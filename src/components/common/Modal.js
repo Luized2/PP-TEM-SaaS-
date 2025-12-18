@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import ReactDOM from "react-dom";
 import PropTypes from "prop-types";
 import "./Modal.css";
@@ -17,25 +17,78 @@ function Modal({
   closeOnOverlayClick = true,
   className = "",
 }) {
-  // Efeito para fechar com a tecla ESC e controlar o scroll do body
+  const modalRef = useRef(null);
+
+  // Efeito para gestão de foco, fechar com ESC e controlar o scroll
   useEffect(() => {
-    const handleEscKey = (event) => {
-      if (closeOnEsc && event.key === "Escape") {
-        onClose();
+    if (!isOpen) return;
+
+    // 1. Guarda o elemento que tinha o foco antes de abrir o modal
+    const previousActiveElement = document.activeElement;
+
+    // 2. Foca o primeiro elemento interativo dentro do modal
+    const focusFirstElement = () => {
+      if (modalRef.current) {
+        const focusableElements = modalRef.current.querySelectorAll(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusableElements.length > 0) {
+          focusableElements[0].focus();
+        }
       }
     };
 
-    if (isOpen) {
-      document.addEventListener("keydown", handleEscKey);
-      document.body.style.overflow = "hidden"; // Impede a rolagem da página principal
-    }
+    // Pequeno timeout para garantir que o DOM foi atualizado/renderizado
+    setTimeout(focusFirstElement, 0);
 
-    // Função de limpeza que é executada quando o componente é desmontado
-    return () => {
-      document.removeEventListener("keydown", handleEscKey);
-      document.body.style.overflow = ""; // Restaura a rolagem
+    const handleKeyDown = (event) => {
+      // Fechar com ESC
+      if (closeOnEsc && event.key === "Escape") {
+        onClose();
+        return;
+      }
+
+      // Trap de Foco (Tab)
+      if (event.key === "Tab" && modalRef.current) {
+        const focusableElements = modalRef.current.querySelectorAll(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+
+        if (focusableElements.length === 0) return;
+
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+
+        if (event.shiftKey) {
+          // Shift + Tab: se estiver no primeiro, vai para o último
+          if (document.activeElement === firstElement) {
+            lastElement.focus();
+            event.preventDefault();
+          }
+        } else {
+          // Tab: se estiver no último, vai para o primeiro
+          if (document.activeElement === lastElement) {
+            firstElement.focus();
+            event.preventDefault();
+          }
+        }
+      }
     };
-  }, [isOpen, onClose, closeOnEsc]); // Re-executa o efeito se estas props mudarem
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden"; // Impede a rolagem da página principal
+
+    // Função de limpeza
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = ""; // Restaura a rolagem
+
+      // 3. Restaura o foco para o elemento anterior
+      if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
+        previousActiveElement.focus();
+      }
+    };
+  }, [isOpen, onClose, closeOnEsc]);
 
   // Não renderiza nada se o modal estiver fechado
   if (!isOpen) {
@@ -63,6 +116,7 @@ function Modal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
+      ref={modalRef} // Adiciona a ref aqui para buscar elementos focáveis
     >
       <div className={modalClasses}>
         <div className="modal-header">
