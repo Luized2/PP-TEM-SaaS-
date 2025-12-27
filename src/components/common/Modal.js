@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import ReactDOM from "react-dom";
 import PropTypes from "prop-types";
 import "./Modal.css";
@@ -17,25 +17,42 @@ function Modal({
   closeOnOverlayClick = true,
   className = "",
 }) {
-  // Efeito para fechar com a tecla ESC e controlar o scroll do body
+  const modalRef = useRef(null);
+
+  // Efeito para fechar com a tecla ESC, controlar o scroll do body e prender o foco
   useEffect(() => {
-    const handleEscKey = (event) => {
-      if (closeOnEsc && event.key === "Escape") {
-        onClose();
+    if (!isOpen) return;
+
+    const focusableElements = modalRef.current?.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    const firstElement = focusableElements?.[0];
+    const lastElement = focusableElements?.[focusableElements.length - 1];
+
+    if (firstElement) firstElement.focus();
+
+    const handleKeyDown = (event) => {
+      if (closeOnEsc && event.key === "Escape") onClose();
+
+      if (event.key === "Tab" && firstElement && lastElement) {
+        if (event.shiftKey && document.activeElement === firstElement) {
+          event.preventDefault();
+          lastElement.focus();
+        } else if (!event.shiftKey && document.activeElement === lastElement) {
+          event.preventDefault();
+          firstElement.focus();
+        }
       }
     };
 
-    if (isOpen) {
-      document.addEventListener("keydown", handleEscKey);
-      document.body.style.overflow = "hidden"; // Impede a rolagem da página principal
-    }
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
 
-    // Função de limpeza que é executada quando o componente é desmontado
     return () => {
-      document.removeEventListener("keydown", handleEscKey);
-      document.body.style.overflow = ""; // Restaura a rolagem
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
     };
-  }, [isOpen, onClose, closeOnEsc]); // Re-executa o efeito se estas props mudarem
+  }, [isOpen, onClose, closeOnEsc]);
 
   // Não renderiza nada se o modal estiver fechado
   if (!isOpen) {
@@ -64,7 +81,7 @@ function Modal({
       aria-modal="true"
       aria-labelledby="modal-title"
     >
-      <div className={modalClasses}>
+      <div className={modalClasses} ref={modalRef}>
         <div className="modal-header">
           <h3 id="modal-title" className="modal-title">
             {title}
