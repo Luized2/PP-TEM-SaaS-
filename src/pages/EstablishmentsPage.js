@@ -1,7 +1,7 @@
 import React from "react";
 import { collection, query, where, orderBy } from "firebase/firestore";
 import { db } from "../services/firebase";
-import { useFirestoreQuery } from "../hooks/useFirestoreQuery";
+import useFirestoreQuery from "../hooks/useFirestoreQuery";
 import Card from "../components/common/Card";
 import Spinner from "../components/common/Spinner";
 import EstablishmentMap from "../components/establishments/EstablishmentMap"; // <-- 1. Importar o mapa!

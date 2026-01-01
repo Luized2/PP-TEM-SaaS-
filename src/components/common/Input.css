@@ -67,3 +67,10 @@
   font-size: 0.875rem;
   color: var(--danger-color, #dc3545);
 }
+
+.input-helper-text {
+  width: 100%;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: #6c757d;
+}
