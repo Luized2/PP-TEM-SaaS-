@@ -72,6 +72,12 @@
   background-color: var(--primary-darker);
 }
 
+.establishment-map-popup .establishment-map-button:focus-visible {
+  border-color: var(--focus-border-color);
+  outline: 0;
+  box-shadow: var(--focus-box-shadow);
+}
+
 /* Estilos para os Marcadores (Pins) Customizados */
 .custom-marker .marker-pin {
   width: 30px;
