@@ -19,6 +19,13 @@
   transition: all 0.15s ease-in-out;
 }
 
+.btn:focus-visible {
+  border-color: var(--focus-border-color);
+  outline: 0;
+  box-shadow: var(--focus-box-shadow);
+  z-index: 1; /* Garante que o anel de foco fique visível sobre elementos adjacentes */
+}
+
 .btn:disabled {
   opacity: 0.65;
   cursor: not-allowed;
