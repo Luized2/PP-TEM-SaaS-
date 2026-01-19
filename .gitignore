@@ -141,3 +141,6 @@ firebase-debug.log*
 database-debug.log*
 firestore-debug.log*
 ui-debug.log*
+
+# React build
+build/
