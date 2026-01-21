@@ -126,6 +126,7 @@ function RegisterForm() {
           touched={touched.password}
           disabled={isSubmitting}
           required
+          helperText="Mínimo 8 caracteres, maiúscula, minúscula, número e símbolo."
         />
         <Input
           label="Confirmar Senha"
