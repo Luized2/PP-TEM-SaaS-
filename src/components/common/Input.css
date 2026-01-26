@@ -51,6 +51,13 @@
   cursor: not-allowed;
 }
 
+.form-helper-text {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--secondary-color, #6c757d);
+}
+
 /* Estilos de erro */
 .input-error {
   border-color: var(--danger-color, #dc3545);
