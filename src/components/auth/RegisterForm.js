@@ -124,6 +124,7 @@ function RegisterForm() {
           onBlur={handleBlur}
           error={errors.password}
           touched={touched.password}
+          helperText="Mínimo 8 caracteres, incluindo maiúscula, número e símbolo."
           disabled={isSubmitting}
           required
         />
