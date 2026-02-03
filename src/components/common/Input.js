@@ -10,6 +10,7 @@ const Input = forwardRef(
       label,
       error,
       touched,
+      helperText,
       required = false,
       className = "",
       ...props
@@ -18,7 +19,6 @@ const Input = forwardRef(
   ) => {
     const inputClasses = [
       "form-input",
-      // Adiciona a classe de erro apenas se o campo foi "tocado" E tem um erro.
       error && touched ? "input-error" : "",
       props.disabled ? "input-disabled" : "",
       className,
@@ -27,6 +27,11 @@ const Input = forwardRef(
       .join(" ");
 
     const id = `input-${name}`;
+    const errorId = error && touched ? `${id}-error` : undefined;
+    const helperId = helperText ? `${id}-helper` : undefined;
+
+    // Combine IDs for aria-describedby
+    const describedBy = [errorId, helperId].filter(Boolean).join(" ");
 
     return (
       <div className="form-group">
@@ -43,11 +48,16 @@ const Input = forwardRef(
           ref={ref}
           className={inputClasses}
           aria-invalid={!!(error && touched)}
-          aria-describedby={error && touched ? `${id}-error` : undefined}
+          aria-describedby={describedBy || undefined}
           {...props}
         />
+        {helperText && (
+          <div id={helperId} className="form-helper-text">
+            {helperText}
+          </div>
+        )}
         {error && touched && (
-          <div id={`${id}-error`} className="input-error-message" role="alert">
+          <div id={errorId} className="input-error-message" role="alert">
             {error}
           </div>
         )}
@@ -64,6 +74,7 @@ Input.propTypes = {
   label: PropTypes.string,
   error: PropTypes.string,
   touched: PropTypes.bool,
+  helperText: PropTypes.string,
   required: PropTypes.bool,
   className: PropTypes.string,
 };
