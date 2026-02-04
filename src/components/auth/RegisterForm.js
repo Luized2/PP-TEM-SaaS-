@@ -122,6 +122,7 @@ function RegisterForm() {
           value={values.password}
           onChange={handleChange}
           onBlur={handleBlur}
+          helperText="Mínimo 8 caracteres, maiúscula, minúscula, número e símbolo (@$!%*?&)"
           error={errors.password}
           touched={touched.password}
           disabled={isSubmitting}
