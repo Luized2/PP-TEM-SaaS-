@@ -12,6 +12,7 @@ const Input = forwardRef(
       touched,
       required = false,
       className = "",
+      helperText,
       ...props
     },
     ref
@@ -27,6 +28,10 @@ const Input = forwardRef(
       .join(" ");
 
     const id = `input-${name}`;
+    const helperId = helperText ? `${id}-helper` : undefined;
+    const errorId = error && touched ? `${id}-error` : undefined;
+    const describedBy =
+      [errorId, helperId].filter(Boolean).join(" ") || undefined;
 
     return (
       <div className="form-group">
@@ -43,11 +48,16 @@ const Input = forwardRef(
           ref={ref}
           className={inputClasses}
           aria-invalid={!!(error && touched)}
-          aria-describedby={error && touched ? `${id}-error` : undefined}
+          aria-describedby={describedBy}
           {...props}
         />
+        {helperText && (
+          <div id={helperId} className="form-helper-text">
+            {helperText}
+          </div>
+        )}
         {error && touched && (
-          <div id={`${id}-error`} className="input-error-message" role="alert">
+          <div id={errorId} className="input-error-message" role="alert">
             {error}
           </div>
         )}
@@ -66,6 +76,7 @@ Input.propTypes = {
   touched: PropTypes.bool,
   required: PropTypes.bool,
   className: PropTypes.string,
+  helperText: PropTypes.string,
 };
 
 export default Input;

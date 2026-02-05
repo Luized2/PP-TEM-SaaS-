@@ -86,6 +86,7 @@ function LoginForm() {
           touched={touched.email}
           disabled={isSubmitting}
           required
+          helperText="Nós nunca compartilharemos seu email."
         />
         <Input
           label="Senha"
